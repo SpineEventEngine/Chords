@@ -30,6 +30,9 @@ Applications can place menu buttons at the bottom through `Application.Navigatio
 not select a view.
 Override `Application.showTopBar` with `false` to omit the application header and give its space
 to the sidebar and current view. The native window title bar is unaffected.
+Override `Application.windowState` to reopen the main window where the user left it in a previous
+run. The window updates that state as the user changes the window; its KDoc explains which values
+to save, when to save them, and which saved bounds to restore.
 
 ### Theme customization
 
@@ -45,7 +48,8 @@ appearance. It does not observe later system appearance changes; override
 Use [AppViewScaffold](AppViewScaffold.kt) for a conventional business
 application screen with a heading, page actions, an optional toolbar, a main
 work area, and an optional supporting details pane. Its dimensions and colors
-follow the active theme and remain overridable at each usage site.
+follow the active theme and remain overridable at each usage site. The details
+pane narrows in small windows; the scaffold's KDoc states the limit.
 
 ```kotlin
 AppViewScaffold(
