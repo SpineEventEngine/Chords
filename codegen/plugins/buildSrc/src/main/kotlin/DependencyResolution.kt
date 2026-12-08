@@ -27,6 +27,7 @@
 import io.spine.dependency.build.CheckerFramework
 import io.spine.dependency.build.ErrorProne
 import io.spine.dependency.build.FindBugs
+import io.spine.dependency.build.Ksp
 import io.spine.dependency.lib.AutoCommon
 import io.spine.dependency.lib.AutoService
 import io.spine.dependency.lib.AutoValue
@@ -77,14 +78,16 @@ fun doForceVersions(configurations: ConfigurationContainer) {
                 }
                 force(
                     reflect.lib,
-                    base.lib,
-                    base.annotations,
+                    base.libs,
+                    "io.spine:spine-change:2.0.0-SNAPSHOT.210",
                     toolBase.libs,
                     coreJvm.server,
                     compiler.libs,
-                    logging.lib,
+                    logging.libs,
                     time.lib,
                     time.javaExtensions,
+                    validation.gradlePluginLib,
+                    Ksp.gradlePlugin,
                     validation.runtime,
                     validation.javaBundle
                 )
@@ -118,13 +121,14 @@ private fun ResolutionStrategy.forceProductionDependencies() {
         FindBugs.annotations,
         Gson.lib,
         Guava.lib,
-        KotlinPoet.lib,
+        KotlinPoet.libs,
         Kotlin.bom,
         Kotlin.reflect,
         Kotlin.stdLib,
         Kotlin.stdLibCommon,
         Kotlin.stdLibJdk7,
         Kotlin.stdLibJdk8,
+        KotlinX.Serialization.libs,
         KotlinX.Coroutines.core,
         KotlinX.Coroutines.jvm,
         KotlinX.Coroutines.jdk8,

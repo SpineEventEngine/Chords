@@ -68,14 +68,11 @@ import io.spine.chords.core.primitive.buttonCursor
 import io.spine.chords.core.styling.ChordsTheme
 import io.spine.chords.proto.value.money.decimalSeparator
 import io.spine.chords.proto.value.money.formatAmount
-import io.spine.chords.proto.value.money.options
 import io.spine.chords.proto.value.money.parseAmount
+import io.spine.money.Currencies
+import io.spine.money.Currencies.USD
 import io.spine.money.Currency
-import io.spine.money.Currency.CURRENCY_UNDEFINED
-import io.spine.money.Currency.UNRECOGNIZED
-import io.spine.money.Currency.USD
 import io.spine.money.Money
-import kotlin.math.abs
 
 /**
  * Default money currency to be selected in [MoneyField].
@@ -83,7 +80,15 @@ import kotlin.math.abs
 private val defaultCurrency = USD
 
 /**
- * A field that allows entering [Money] values.
+ * Edits Spine Money 2 amounts and selects currencies known to the JDK.
+ * Currency information comes from Spine's currency providers. Fractional amounts use attos.
+ *
+ * ```kotlin
+ * @Composable
+ * fun AmountEditor(amount: MutableState<Money?>) {
+ *     MoneyField { value = amount }
+ * }
+ * ```
  */
 public class MoneyField : InputField<Money>() {
     public companion object : ComponentSetup<MoneyField>()
@@ -91,9 +96,9 @@ public class MoneyField : InputField<Money>() {
     /**
      * A list of item values to choose from.
      */
-    private val currencies: Iterable<Currency> = Currency.values().filter {
-        it != UNRECOGNIZED && it != CURRENCY_UNDEFINED
-    }
+    private val currencies: Iterable<Currency> = java.util.Currency.getAvailableCurrencies()
+        .sortedBy { it.currencyCode }
+        .map { Currencies.of(it.currencyCode) }
 
     /**
      * List of currency items filtered by the current search substring.
@@ -170,7 +175,7 @@ public class MoneyField : InputField<Money>() {
                     verticalAlignment = CenterVertically
                 ) {
                     Text(
-                        text = it.name,
+                        text = it.code,
                         modifier = Modifier.width(currencyCodeWidth)
                     )
                     Text(
@@ -179,7 +184,7 @@ public class MoneyField : InputField<Money>() {
                             top = ChordsTheme.dimensions.spacingXSmall,
                             bottom = ChordsTheme.dimensions.spacingXSmall
                         ),
-                        text = it.options.name
+                        text = it.info().name
                     )
                 }
             }
@@ -196,7 +201,8 @@ public class MoneyField : InputField<Money>() {
     @Composable
     @OptIn(ExperimentalMaterial3Api::class, ExperimentalComposeUiApi::class)
     private fun DropdownListBoxScope.FieldContent() {
-        val exponentDigits = selectedCurrency.options.exponentDigits
+        val exponentDigits = selectedCurrency.fractionDigits()
+            .coerceAtLeast(0)
 
         promptText = if (exponentDigits > 0) {
             "0$decimalSeparator${"0".repeat(exponentDigits)}"
@@ -205,7 +211,7 @@ public class MoneyField : InputField<Money>() {
         }
 
         prefix = {
-            Text(text = selectedCurrency.options.symbol, fontFamily = Monospace)
+            Text(text = selectedCurrency.info().symbol, fontFamily = Monospace)
         }
 
         suffix = {
@@ -214,7 +220,7 @@ public class MoneyField : InputField<Money>() {
                     .onPointerEvent(Press) { this@MoneyField.expanded.value = true },
                 verticalAlignment = CenterVertically
             ) {
-                Text(selectedCurrency.name)
+                Text(selectedCurrency.code)
                 TrailingIcon(this@MoneyField.expanded.value)
             }
         }
@@ -244,8 +250,9 @@ public class MoneyField : InputField<Money>() {
             return currencies.toList()
         }
         return currencies.filter {
-            it.name.contains(trimmedSearchString, true) ||
-            it.options.name.contains(trimmedSearchString, true)
+            it.code.contains(trimmedSearchString, true) ||
+            it.info().name
+                .contains(trimmedSearchString, true)
         }
     }
 
@@ -263,35 +270,14 @@ public class MoneyField : InputField<Money>() {
 
         selectedCurrency = item
 
-        if (value.value == null || !valid.value) {
-            return
-        }
+        val current = value.value
+        if (current == null || !valid.value) return
 
-        try {
-            var nanos = ""
-            val exponentDigits = selectedCurrency.options.exponentDigits
-            if (exponentDigits > 0) {
-                nanos = abs(value.value?.nanos ?: 0).toString()
-
-                if (nanos.length > exponentDigits) {
-                    nanos = nanos.substring(0, exponentDigits)
-                }
-            }
-            val moneyWithSelectedCurrency = Money::class.parseAmount(
-                "${value.value?.units}$decimalSeparator${nanos}",
-                selectedCurrency
-            )
-
-            value.value = moneyWithSelectedCurrency
-        } catch (
-            // Exception value itself is not needed.
-            @Suppress("SwallowedException")
-            e: IllegalArgumentException
-        ) {
-            check(false) {
-                "Encountered unexpected null value for money during parsing operation."
-            }
-        }
+        val amount = current.toBuilder()
+            .setCurrency(item)
+            .build()
+            .formatAmount()
+        value.value = Money::class.parseAmount(amount, item)
     }
 }
 
@@ -327,7 +313,7 @@ internal class MoneyFieldReviser(
     }
 
     override fun filterKeyEvent(keyEvent: KeyEvent): Boolean =
-        if (currency.options.exponentDigits == 0) {
+        if (currency.fractionDigits() <= 0) {
             keyEvent matches (!Digit).typed
         } else {
             keyEvent matches (!Digit and !decimalSeparator.key and !'.'.key).typed
@@ -532,7 +518,8 @@ internal class MoneyFieldReviser(
             return RawTextContent("")
         }
 
-        val exponentDigits = currency.options.exponentDigits
+        val exponentDigits = currency.fractionDigits()
+            .coerceAtLeast(0)
 
         val (sanitizedAmount, inputCursorOffset) = sanitizeAmount(
             current,

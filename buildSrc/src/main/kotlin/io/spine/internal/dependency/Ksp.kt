@@ -1,5 +1,5 @@
 /*
- * Copyright 2025, TeamDev. All rights reserved.
+ * Copyright 2026, TeamDev. All rights reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -33,8 +33,17 @@ package io.spine.internal.dependency
  */
 object Ksp {
     /**
-     * The latest version compatible with Kotlin v1.8.22, which is bundled with Gradle 7.6.4.
+     * The KSP version used by the Chords build.
      */
-    const val version = "1.8.22-1.0.11"
+    const val version = "2.3.13"
+
+    /**
+     * Identifies the KSP Gradle plugin.
+     */
     const val id = "com.google.devtools.ksp"
+
+    /**
+     * Loads the symbol processor used by the Spine compiler plugins.
+     */
+    const val gradlePlugin = "$id:symbol-processing-gradle-plugin:$version"
 }

@@ -8,7 +8,7 @@ available thanks to [Chords code generation facilities](../plugins/README.md).
 Add a dependency to the library as follows:
 ```kotlin
 dependencies {
-    implementation("io.spine.chords:spine-chords-codegen-runtime:$chordsVersion")
+    implementation("io.spine.chords:spine-chords-runtime:$chordsVersion")
 }
 ```
 
