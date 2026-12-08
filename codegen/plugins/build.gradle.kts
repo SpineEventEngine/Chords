@@ -69,9 +69,6 @@ allprojects {
 
     // Define the repositories universally for all modules, including the root.
     repositories {
-        mavenLocal {
-            content { includeGroup("io.spine.chords") }
-        }
         standardToSpineSdk()
     }
 

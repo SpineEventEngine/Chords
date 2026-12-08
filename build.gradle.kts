@@ -46,7 +46,7 @@ buildscript {
         classpath(io.spine.internal.dependency.CoreJvmCompiler.gradlePlugin)
         classpath(io.spine.internal.dependency.Validation.gradlePluginLib)
         classpath(io.spine.internal.dependency.Time.gradlePlugin)
-        classpath("com.google.devtools.ksp:symbol-processing-gradle-plugin:2.3.13")
+        classpath(io.spine.internal.dependency.Ksp.gradlePlugin)
     }
 
 }
@@ -64,9 +64,6 @@ allprojects {
     version = extra["chordsVersion"]!!
 
     repositories {
-        mavenLocal {
-            content { includeGroup("io.spine.chords") }
-        }
         standardToSpineSdk()
     }
 
@@ -173,7 +170,4 @@ tasks.named("publish") {
 }
 
 PomGenerator.applyTo(project)
-tasks.named("generatePom") {
-    dependsOn(publishCodegenPluginsToMavenLocal)
-}
 LicenseReporter.mergeAllReports(project)

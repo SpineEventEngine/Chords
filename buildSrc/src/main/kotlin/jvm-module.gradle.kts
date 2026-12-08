@@ -121,9 +121,7 @@ fun Module.configureKotlin(javaVersion: JavaLanguageVersion) {
 }
 
 /**
- * These dependencies are applied to all subprojects and do not have to
- * be included explicitly.
-
+ * Adds the shared test libraries and static analysis tools to each JVM module.
  */
 fun Module.addDependencies() = dependencies {
     errorprone(ErrorProne.core)

@@ -27,6 +27,7 @@
 import io.spine.dependency.build.CheckerFramework
 import io.spine.dependency.build.ErrorProne
 import io.spine.dependency.build.FindBugs
+import io.spine.dependency.build.Ksp
 import io.spine.dependency.lib.AutoCommon
 import io.spine.dependency.lib.AutoService
 import io.spine.dependency.lib.AutoValue
@@ -86,7 +87,7 @@ fun doForceVersions(configurations: ConfigurationContainer) {
                     time.lib,
                     time.javaExtensions,
                     validation.gradlePluginLib,
-                    "com.google.devtools.ksp:symbol-processing-gradle-plugin:2.3.13",
+                    Ksp.gradlePlugin,
                     validation.runtime,
                     validation.javaBundle
                 )

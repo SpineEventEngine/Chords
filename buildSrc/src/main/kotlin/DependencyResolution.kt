@@ -97,7 +97,7 @@ fun NamedDomainObjectContainer<Configuration>.forceVersions() {
                 Base.libs, Spine.change, Reflect.lib, Logging.libs,
                 Time.lib, Time.javaExtensions, ToolBase.libs, Compiler.libs,
                 Validation.runtime, Validation.javaBundle, Validation.gradlePluginLib,
-                "com.google.devtools.ksp:symbol-processing-gradle-plugin:${Ksp.version}",
+                Ksp.gradlePlugin,
                 Spine.baseTypes, Spine.CoreJvm.core, Spine.CoreJvm.client,
                 Spine.CoreJvm.server
             )

@@ -46,7 +46,6 @@ protobuf {
     protoc {
         artifact = Protobuf.compiler
     }
-
 }
 
 dependencies {

@@ -35,7 +35,6 @@ dependencies {
     implementation(Compiler.jvm)
     // To generate Kotlin sources.
     implementation(KotlinPoet.lib)
-    // To use `spine-chords-runtime` published to Maven local.
     implementation(Chords.Runtime.lib(version.toString()))
 }
 

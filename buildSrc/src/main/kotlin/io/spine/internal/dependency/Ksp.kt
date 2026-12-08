@@ -33,8 +33,17 @@ package io.spine.internal.dependency
  */
 object Ksp {
     /**
-     * The latest version compatible with Kotlin v1.8.22, which is bundled with Gradle 7.6.4.
+     * The KSP version used by the Chords build.
      */
     const val version = "2.3.13"
+
+    /**
+     * Identifies the KSP Gradle plugin.
+     */
     const val id = "com.google.devtools.ksp"
+
+    /**
+     * Loads the symbol processor used by the Spine compiler plugins.
+     */
+    const val gradlePlugin = "$id:symbol-processing-gradle-plugin:$version"
 }

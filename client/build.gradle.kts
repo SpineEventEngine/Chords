@@ -40,8 +40,6 @@ plugins {
     id("com.google.protobuf")
 }
 
-// Generates entity fixtures for the client protocol tests.
-
 protobuf {
     protoc {
         artifact = Protobuf.compiler
