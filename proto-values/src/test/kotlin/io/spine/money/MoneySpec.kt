@@ -31,7 +31,6 @@ import io.kotest.assertions.withClue
 import io.kotest.matchers.shouldBe
 import io.spine.chords.proto.value.money.decimalSeparator
 import io.spine.chords.proto.value.money.formatAmount
-import io.spine.chords.proto.value.money.options
 import io.spine.chords.proto.value.money.parseAmount
 import io.spine.money.Currencies.USD
 import io.spine.money.given.MoneySpecEnv.getInvalidSamplesWithExtraDecimalSeparators
@@ -50,10 +49,10 @@ import org.junit.jupiter.api.Test
 internal class MoneySpec {
 
     /**
-     * Verifies throw IllegalArgumentException when money string has extra decimal separators.
+     * A second localized decimal separator makes the amount ambiguous.
      */
     @Test
-    fun `throw IllegalArgumentException when money string has extra decimal separators`() {
+    fun `reject repeated decimal separators`() {
         val samples = getInvalidSamplesWithExtraDecimalSeparators()
 
         samples.forEach { (from, to) ->
@@ -61,7 +60,7 @@ internal class MoneySpec {
             val currency = from.currency
             val toLocalized = to.replace(',', decimalSeparator)
 
-            withClue("Money::class.parse(\"$amount\", \"$currency\")") {
+            withClue("Money::class.parseAmount(\"$amount\", \"$currency\")") {
                 val exception = shouldThrow<IllegalArgumentException> {
                     Money::class.parseAmount(amount, currency)
                 }
@@ -72,10 +71,10 @@ internal class MoneySpec {
     }
 
     /**
-     * Verifies throw IllegalArgumentException when money string has too many decimal digits.
+     * The currency determines the maximum input precision.
      */
     @Test
-    fun `throw IllegalArgumentException when money string has too many decimal digits`() {
+    fun `reject excess fractional digits`() {
         val samples = getInvalidSamplesWithTooManyDecimalDigits()
 
         samples.forEach { (from, to) ->
@@ -83,23 +82,23 @@ internal class MoneySpec {
             val currency = from.currency
             val toLocalized = to.replace(',', decimalSeparator)
 
-            withClue("Money::class.parse(\"$amount\", \"$currency\")") {
+            withClue("Money::class.parseAmount(\"$amount\", \"$currency\")") {
                 val exception = shouldThrow<IllegalArgumentException> {
                     Money::class.parseAmount(amount, currency)
                 }
 
                 exception.message shouldBe "The money string ($toLocalized) has too many " +
                         "decimal digits for this currency " +
-                        "(a max of ${currency.options.fractionDigits} is allowed)."
+                        "(a max of ${currency.fractionDigits()} is allowed)."
             }
         }
     }
 
     /**
-     * Verifies throw IllegalArgumentException when money string has amount part with non-digits.
+     * Parsing requires a whole-unit value even when the input includes a fractional part.
      */
     @Test
-    fun `throw IllegalArgumentException when money string has amount part with non-digits`() {
+    fun `reject invalid whole units`() {
         val samples = getInvalidSamplesWithNonDigitsAmountPart()
 
         samples.forEach { (from, to) ->
@@ -107,7 +106,7 @@ internal class MoneySpec {
             val currency = from.currency
             val toLocalized = to.replace(',', decimalSeparator)
 
-            withClue("Money::class.parse(\"$amount\", \"$currency\")") {
+            withClue("Money::class.parseAmount(\"$amount\", \"$currency\")") {
                 val exception = shouldThrow<IllegalArgumentException> {
                     Money::class.parseAmount(amount, currency)
                 }
@@ -118,10 +117,10 @@ internal class MoneySpec {
     }
 
     /**
-     * Verifies throw IllegalArgumentException when money string has decimal part with non-digits.
+     * Fractional digits must be numeric.
      */
     @Test
-    fun `throw IllegalArgumentException when money string has decimal part with non-digits`() {
+    fun `reject nonnumeric fractions`() {
         val samples = getInvalidSamplesWithNonDigitsDecimalPart()
 
         samples.forEach { (from, to) ->
@@ -129,7 +128,7 @@ internal class MoneySpec {
             val currency = from.currency
             val toLocalized = to.replace(',', decimalSeparator)
 
-            withClue("Money::class.parse(\"$amount\", \"$currency\")") {
+            withClue("Money::class.parseAmount(\"$amount\", \"$currency\")") {
                 val exception = shouldThrow<IllegalArgumentException> {
                     Money::class.parseAmount(amount, currency)
                 }
@@ -140,17 +139,17 @@ internal class MoneySpec {
     }
 
     /**
-     * Verifies parse money string.
+     * Localized amounts retain their currency and scale to attos.
      */
     @Test
-    fun `parse money string`() {
+    fun `parse localized amounts`() {
         val samples = getValidSamples()
 
         samples.forEach { (from, to) ->
             val amount = from.amount.replace(',', decimalSeparator)
             val currency = from.currency
 
-            withClue("Money::class.parse(\"$amount\", \"$currency\")") {
+            withClue("Money::class.parseAmount(\"$amount\", \"$currency\")") {
                 val money = Money::class.parseAmount(amount, currency)
 
                 money shouldBe to
@@ -159,10 +158,10 @@ internal class MoneySpec {
     }
 
     /**
-     * Verifies format money value to string.
+     * Display precision follows the currency, including currencies without minor units.
      */
     @Test
-    fun `format money value to string`() {
+    fun `format amounts at currency precision`() {
         val samples = getMoneyValues()
 
         samples.forEach { (from, to) ->
@@ -170,7 +169,7 @@ internal class MoneySpec {
 
             withClue(
                 "Money(units = ${from.units}, attos = ${from.attos}, " +
-                        "currency = ${from.currency}).format()"
+                        "currency = ${from.currency}).formatAmount()"
             ) {
                 val moneyStr = from.formatAmount()
 

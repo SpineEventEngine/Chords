@@ -30,7 +30,7 @@ Spine Money 2 represents `Currency` as a message containing a code and stores fr
 amounts in attos (10^-18). Its wire representation differs from Money 1; stored or transmitted
 Money 1 values require an explicit data migration. Use `Currencies.USD` or
 `Currencies.of("USD")` instead of enum constants. Currency information is available from
-`Currency.info()`; the Chords `options` extension now returns `CurrencyInfo`.
+`Currency.info()`; the deprecated Chords `options` extension also returns `CurrencyInfo`.
 
 Spine validation builders now implement `io.spine.validation.ValidatingBuilder`.
 `build()` validates the message; use `buildPartial()` for deliberately incomplete values.

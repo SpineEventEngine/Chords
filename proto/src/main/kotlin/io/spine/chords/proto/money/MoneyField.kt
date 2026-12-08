@@ -68,23 +68,16 @@ import io.spine.chords.core.primitive.buttonCursor
 import io.spine.chords.core.styling.ChordsTheme
 import io.spine.chords.proto.value.money.decimalSeparator
 import io.spine.chords.proto.value.money.formatAmount
-import io.spine.chords.proto.value.money.options
 import io.spine.chords.proto.value.money.parseAmount
 import io.spine.money.Currencies
 import io.spine.money.Currencies.USD
 import io.spine.money.Currency
 import io.spine.money.Money
-import kotlin.math.abs
 
 /**
  * Default money currency to be selected in [MoneyField].
  */
 private val defaultCurrency = USD
-
-/**
- * The precision of Spine Money's fractional amount, in atto (10^-18) units.
- */
-private const val AttoDigits = 18
 
 /**
  * Edits Spine Money 2 amounts and selects currencies known to the JDK.
@@ -191,7 +184,7 @@ public class MoneyField : InputField<Money>() {
                             top = ChordsTheme.dimensions.spacingXSmall,
                             bottom = ChordsTheme.dimensions.spacingXSmall
                         ),
-                        text = it.options.name
+                        text = it.info().name
                     )
                 }
             }
@@ -208,7 +201,8 @@ public class MoneyField : InputField<Money>() {
     @Composable
     @OptIn(ExperimentalMaterial3Api::class, ExperimentalComposeUiApi::class)
     private fun DropdownListBoxScope.FieldContent() {
-        val exponentDigits = selectedCurrency.options.fractionDigits.coerceAtLeast(0)
+        val exponentDigits = selectedCurrency.fractionDigits()
+            .coerceAtLeast(0)
 
         promptText = if (exponentDigits > 0) {
             "0$decimalSeparator${"0".repeat(exponentDigits)}"
@@ -217,7 +211,7 @@ public class MoneyField : InputField<Money>() {
         }
 
         prefix = {
-            Text(text = selectedCurrency.options.symbol, fontFamily = Monospace)
+            Text(text = selectedCurrency.info().symbol, fontFamily = Monospace)
         }
 
         suffix = {
@@ -257,7 +251,8 @@ public class MoneyField : InputField<Money>() {
         }
         return currencies.filter {
             it.code.contains(trimmedSearchString, true) ||
-            it.options.name.contains(trimmedSearchString, true)
+            it.info().name
+                .contains(trimmedSearchString, true)
         }
     }
 
@@ -275,42 +270,14 @@ public class MoneyField : InputField<Money>() {
 
         selectedCurrency = item
 
-        if (value.value == null || !valid.value) {
-            return
-        }
+        val current = value.value
+        if (current == null || !valid.value) return
 
-        try {
-            var fraction = ""
-            val exponentDigits = selectedCurrency.options.fractionDigits.coerceAtLeast(0)
-            if (exponentDigits > 0) {
-                fraction = abs(value.value?.attos ?: 0L)
-                    .toString()
-                    .padStart(AttoDigits, '0')
-
-                if (fraction.length > exponentDigits) {
-                    fraction = fraction.substring(0, exponentDigits)
-                }
-            }
-            val sign = if (value.value?.units == 0L && (value.value?.attos ?: 0L) < 0L) {
-                "-"
-            } else {
-                ""
-            }
-            val moneyWithSelectedCurrency = Money::class.parseAmount(
-                "$sign${value.value?.units}$decimalSeparator$fraction",
-                selectedCurrency
-            )
-
-            value.value = moneyWithSelectedCurrency
-        } catch (
-            // Exception value itself is not needed.
-            @Suppress("SwallowedException")
-            e: IllegalArgumentException
-        ) {
-            check(false) {
-                "Encountered unexpected null value for money during parsing operation."
-            }
-        }
+        val amount = current.toBuilder()
+            .setCurrency(item)
+            .build()
+            .formatAmount()
+        value.value = Money::class.parseAmount(amount, item)
     }
 }
 
@@ -346,7 +313,7 @@ internal class MoneyFieldReviser(
     }
 
     override fun filterKeyEvent(keyEvent: KeyEvent): Boolean =
-        if (currency.options.fractionDigits.coerceAtLeast(0) == 0) {
+        if (currency.fractionDigits() <= 0) {
             keyEvent matches (!Digit).typed
         } else {
             keyEvent matches (!Digit and !decimalSeparator.key and !'.'.key).typed
@@ -551,7 +518,8 @@ internal class MoneyFieldReviser(
             return RawTextContent("")
         }
 
-        val exponentDigits = currency.options.fractionDigits.coerceAtLeast(0)
+        val exponentDigits = currency.fractionDigits()
+            .coerceAtLeast(0)
 
         val (sanitizedAmount, inputCursorOffset) = sanitizeAmount(
             current,

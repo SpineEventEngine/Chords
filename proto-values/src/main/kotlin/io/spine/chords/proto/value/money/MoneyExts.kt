@@ -46,6 +46,15 @@ public val decimalSeparator: Char
 private const val AttoDigits = 18
 
 /**
+ * JDK currencies in lookup order. Spine providers supply their current symbols at lookup time.
+ */
+private val currenciesByCode: List<Currency> by lazy {
+    java.util.Currency.getAvailableCurrencies()
+        .sortedBy { it.currencyCode }
+        .map { Currencies.of(it.currencyCode) }
+}
+
+/**
  * Parses a localized amount using the currency's fraction digits, up to 18 places.
  * Currencies without minor units discard the fractional input, as in previous releases.
  *
@@ -58,7 +67,8 @@ public fun KClass<Money>.parseAmount(str: String, currency: Currency): Money {
     val trimmed = str.trim()
     val parts = trimmed.split(decimalSeparator)
     require(parts.size <= 2) { "Couldn't parse money value: $trimmed" }
-    val fractionDigits = currency.fractionDigits().coerceAtLeast(0)
+    val fractionDigits = currency.fractionDigits()
+        .coerceAtLeast(0)
     require(fractionDigits <= AttoDigits) { "Money supports at most $AttoDigits fraction digits." }
     val fraction = parts.getOrElse(1) { "" }
     if (fractionDigits > 0) {
@@ -72,7 +82,8 @@ public fun KClass<Money>.parseAmount(str: String, currency: Currency): Money {
     try {
         units = parts[0].toLong()
         val absoluteAttos = if (fractionDigits > 0) {
-            fraction.padEnd(AttoDigits, '0').toLong()
+            fraction.padEnd(AttoDigits, '0')
+                .toLong()
         } else {
             0L
         }
@@ -95,10 +106,7 @@ public fun KClass<Money>.parseAmount(str: String, currency: Currency): Money {
 public fun identifyCurrency(str: String): Currency? {
     val trimmed = str.trim()
     require(trimmed.isNotEmpty()) { "Couldn't parse an empty string as Money." }
-    return java.util.Currency.getAvailableCurrencies()
-        .sortedBy { it.currencyCode }
-        .map { Currencies.of(it.currencyCode) }
-        .find { trimmed.startsWith(it.info().symbol) }
+    return currenciesByCode.find { trimmed.startsWith(it.info().symbol) }
 }
 
 /**
@@ -111,10 +119,15 @@ public fun Money.format(): String = "${currency.code} ${formatAmount()}"
  * Preserves the sign of negative amounts smaller than one unit.
  */
 public fun Money.formatAmount(): String {
-    val fractionDigits = currency.fractionDigits().coerceAtLeast(0)
+    val fractionDigits = currency.fractionDigits()
+        .coerceAtLeast(0)
     require(fractionDigits <= AttoDigits) { "Money supports at most $AttoDigits fraction digits." }
     val fraction = if (fractionDigits > 0) {
-        decimalSeparator + abs(attos).toString().padStart(AttoDigits, '0').take(fractionDigits)
+        val digits = abs(attos)
+            .toString()
+            .padStart(AttoDigits, '0')
+            .take(fractionDigits)
+        "$decimalSeparator$digits"
     } else {
         ""
     }
@@ -127,5 +140,6 @@ public fun Money.formatAmount(): String {
  *
  * @throws IllegalArgumentException If the currency code is invalid or unknown.
  */
+@Deprecated("Use info() for currency metadata.", ReplaceWith("info()"))
 public val Currency.options: CurrencyInfo
     get() = info()

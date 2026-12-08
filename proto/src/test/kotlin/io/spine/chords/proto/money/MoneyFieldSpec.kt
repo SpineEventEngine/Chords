@@ -37,7 +37,6 @@ import io.kotest.matchers.shouldBe
 import io.spine.chords.core.RawTextContent
 import io.spine.chords.proto.TestApplication
 import io.spine.chords.proto.testing.inScene
-import io.spine.chords.proto.value.money.options
 import io.spine.money.Currencies
 import io.spine.money.Currencies.USD
 import io.spine.money.Currency
@@ -166,7 +165,7 @@ internal class MoneyFieldSpec {
      */
     @Test
     fun `admit period for currency with fractional digits`() {
-        USD.options.fractionDigits shouldBe 2
+        USD.fractionDigits() shouldBe 2
         val reviser = MoneyFieldReviser(USD)
 
         val consumed = reviser.filterKeyEvent(typedKeyEvent('.'))
@@ -179,7 +178,7 @@ internal class MoneyFieldSpec {
      */
     @Test
     fun `preserve zero-decimal amount and caret when separator is typed`() {
-        VND.options.fractionDigits shouldBe 0
+        VND.fractionDigits() shouldBe 0
         val reviser = MoneyFieldReviser(VND)
         val amount = "1234567"
         val separators = setOf('.', decimalSeparator)
