@@ -145,7 +145,9 @@ public class PagedDataNavigator<T> internal constructor(
     private var connectionMonitor: Job? = null
 
     init {
-        lifetime.invokeOnCompletion { close() }
+        // A child with no requests completes on cancellation even if a page read is still running.
+        Job(lifetime)
+            .invokeOnCompletion { close() }
     }
 
     /**

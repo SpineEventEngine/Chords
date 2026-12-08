@@ -696,6 +696,43 @@ internal class PagedDataNavigatorSpec {
     }
 
     /**
+     * The mounted view must observe cancellation even while a fixed-page read ignores it.
+     */
+    @Test
+    fun `display cancellation before a fixed-page read returns`() = runTest {
+        val caller = Job(coroutineContext[Job])
+        val scope = CoroutineScope(coroutineContext + caller)
+        val source = ConfigurablePagedDataSource(pageSize = 1)
+        source.items = listOf(1, 2)
+        val response = CompletableDeferred<Unit>()
+        try {
+            navigator(source, scope).use { pages ->
+                var displayed: DataObservationStatus? = null
+                CompositionScene(testScheduler) { displayed = pages.status }.use { scene ->
+                    displayed shouldBe Active
+                    source.pending = response
+                    pages.last()
+                    scene.render()
+                    source.cursors shouldBe listOf(Start, End)
+                    displayed shouldBe Refreshing
+
+                    caller.cancel()
+                    scene.render()
+
+                    caller.isCompleted shouldBe false
+                    displayed shouldBe Cancelled
+                    response.complete(Unit)
+                    caller.join()
+                    pages.items shouldBe listOf(2)
+                }
+            }
+        } finally {
+            response.complete(Unit)
+            caller.cancel()
+        }
+    }
+
+    /**
      * Client shutdown during composition and a new selection produce cancellation, not a crash.
      */
     @Test
