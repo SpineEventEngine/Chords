@@ -20,11 +20,13 @@ standalone generator builds also resolve the runtime from this checkout.
 
 ### How to use
 
-Apply `io.spine.core-jvm`, then add the generator to the Compiler classpath:
+Apply `io.spine.core-jvm`. Use the same Chords version for the compiler plugin and the runtime
+that the generated code uses.
 
 ```kotlin
 dependencies {
     add("spineCompiler", "io.spine.chords:spine-chords-codegen-plugins:$chordsVersion")
+    implementation("io.spine.chords:spine-chords-runtime:$chordsVersion")
 }
 
 spine {
