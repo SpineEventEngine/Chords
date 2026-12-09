@@ -26,6 +26,7 @@
 
 import com.google.protobuf.gradle.protobuf
 import io.spine.internal.dependency.Compose
+import io.spine.internal.dependency.Grpc
 import io.spine.internal.dependency.Guava
 import io.spine.internal.dependency.Kotlin
 import io.spine.internal.dependency.KotlinX
@@ -47,6 +48,7 @@ protobuf {
 }
 
 dependencies {
+    api(Grpc.api)
     testImplementation(Guava.testLib)
     implementation(Kotlin.reflect)
     implementation(KotlinX.Coroutines.swing)

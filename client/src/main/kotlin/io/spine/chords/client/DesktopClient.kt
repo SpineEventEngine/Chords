@@ -97,6 +97,18 @@ public class DesktopClient internal constructor(
     private val recoverableChannel = RecoverableChannel(channel)
 
     /**
+     * Connects through a channel configured by the application. All requests, including those
+     * after [reconnect], use that channel and its interceptors. [close] shuts it down.
+     *
+     * @param channel A channel dedicated to this client.
+     * @param user Supplies the actor for each request, or `null` for a guest.
+     */
+    public constructor(
+        channel: ManagedChannel,
+        user: () -> UserId? = { null }
+    ) : this(channel, user, IO)
+
+    /**
      * Connects to the application server and owns the resulting channel.
      *
      * @param host The host of the application server.

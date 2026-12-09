@@ -71,6 +71,30 @@ import org.junit.jupiter.params.provider.ValueSource
 internal class DesktopClientSpec {
 
     /**
+     * Reconnection keeps the application-supplied channel until the client closes it.
+     */
+    @Test
+    fun `use the supplied channel before and after reconnect and close it on shutdown`() {
+        val channel = ConnectionChannel()
+        val client = DesktopClient(channel)
+        val command = RenameObservedItem.newBuilder()
+            .setId(item("configured-channel").id)
+            .setLabel("Renamed")
+            .build()
+        channel.onHalfClose = { channel.calls.last().complete(Status.CANCELLED) }
+        try {
+            shouldThrow<StatusRuntimeException> { client.postCommand(command) }
+            client.reconnect()
+            shouldThrow<StatusRuntimeException> { client.postCommand(command) }
+
+            channel.calls.size shouldBe 2
+        } finally {
+            client.close()
+        }
+        channel.isShutdown shouldBe true
+    }
+
+    /**
      * A caller or context cancellation must not be presented as a failed network connection.
      */
     @Test
