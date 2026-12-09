@@ -26,6 +26,8 @@
 
 package io.spine.internal.gradle.javadoc
 
+import BuildSettings
+import DocumentationSettings
 import java.io.File
 import org.gradle.api.JavaVersion
 import org.gradle.api.Project
@@ -41,11 +43,12 @@ import org.gradle.external.javadoc.StandardJavadocDocletOptions
 object JavadocConfig {
 
     /**
-     * Link to the documentation for Java 25 Standard Library API.
+     * Link to the documentation for the Java Standard Library API of the project's Java version.
      *
-     * Oracle JDK SE 25 is used for the reference.
+     * The Java SE API specification published by OpenJDK is used for the reference.
      */
-    private const val standardLibraryAPI = "https://docs.oracle.com/en/java/javase/25/docs/api/"
+    private val standardLibraryAPI =
+        DocumentationSettings.JavaApi.url(BuildSettings.javaVersion.asInt())
 
     @Suppress("MemberVisibilityCanBePrivate") // opened to be visible from docs.
     val tags = listOf(
@@ -126,12 +129,10 @@ object JavadocConfig {
     }
 
     /**
-     * Links the documentation for Java 25 Standard Library API.
+     * Links the documentation for the Java Standard Library API.
      *
      * This documentation is used to be referenced to when navigating to the types from the
      * standard library (`String`, `List`, etc.).
-     *
-     * OpenJDK SE 25 is used for the reference.
      */
     private fun linkStandardLibraryAPI(docletOptions: StandardJavadocDocletOptions) {
         docletOptions.addStringOption("link", standardLibraryAPI)
