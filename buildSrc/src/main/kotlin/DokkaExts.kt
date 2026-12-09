@@ -45,7 +45,14 @@ fun Project.configureDokka() {
     dependencies.add("dokkaPlugin", Dokka.SpineExtensions.lib)
     extensions.configure<DokkaExtension> {
         dokkaSourceSets.configureEach {
-            jdkVersion.set(BuildSettings.javaVersion.asInt())
+            val javaVersion = BuildSettings.javaVersion.asInt()
+            jdkVersion.set(javaVersion)
+            // Dokka points its `jdk` link to Oracle's JDK documentation.
+            // Point it to the Java SE API specification published by OpenJDK instead.
+            externalDocumentationLinks.named("jdk").configure {
+                url(DocumentationSettings.JavaApi.url(javaVersion))
+                packageListUrl(DocumentationSettings.JavaApi.elementListUrl(javaVersion))
+            }
             skipEmptyPackages.set(true)
             documentedVisibilities.set(
                 setOf(VisibilityModifier.Public, VisibilityModifier.Protected)
