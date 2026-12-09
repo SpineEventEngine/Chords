@@ -25,6 +25,10 @@ provides ways of interacting with the application server, as well as the
 respective [DesktopClient](src/main/kotlin/io/spine/chords/client/DesktopClient.kt)
 implementation.
 
+Pass a configured `ManagedChannel` to `DesktopClient(channel)` to use custom transport
+settings or interceptors. The client uses that channel after reconnecting and shuts it down
+when closed. Use a separate channel for each client.
+
 Since server communication can pervasively be needed throughout the
 application's implementation, this library also introduces a respective
 subclass of [Application](../core/src/main/kotlin/io/spine/chords/core/appshell/Application.kt),
