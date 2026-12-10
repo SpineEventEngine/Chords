@@ -10,7 +10,7 @@ all modules and does not describe the project structure per-subproject.
  -->
 <groupId>io.spine.chords</groupId>
 <artifactId>Chords</artifactId>
-<version>2.0.0-SNAPSHOT.202</version>
+<version>2.0.0-SNAPSHOT.203</version>
 
 <inceptionYear>2015</inceptionYear>
 
@@ -50,25 +50,25 @@ all modules and does not describe the project structure per-subproject.
   <dependency>
     <groupId>io.spine</groupId>
     <artifactId>spine-base</artifactId>
-    <version>2.0.0-SNAPSHOT.463</version>
+    <version>2.0.0-SNAPSHOT.474</version>
     <scope>compile</scope>
   </dependency>
   <dependency>
     <groupId>io.spine</groupId>
     <artifactId>spine-base-types</artifactId>
-    <version>2.0.0-SNAPSHOT.227</version>
+    <version>2.0.0-SNAPSHOT.228</version>
     <scope>compile</scope>
   </dependency>
   <dependency>
     <groupId>io.spine</groupId>
     <artifactId>spine-client</artifactId>
-    <version>2.0.0-SNAPSHOT.612</version>
+    <version>2.0.0-SNAPSHOT.951</version>
     <scope>compile</scope>
   </dependency>
   <dependency>
     <groupId>io.spine</groupId>
     <artifactId>spine-core</artifactId>
-    <version>2.0.0-SNAPSHOT.612</version>
+    <version>2.0.0-SNAPSHOT.951</version>
     <scope>compile</scope>
   </dependency>
   <dependency>
@@ -80,13 +80,13 @@ all modules and does not describe the project structure per-subproject.
   <dependency>
     <groupId>io.spine</groupId>
     <artifactId>spine-time</artifactId>
-    <version>2.0.0-SNAPSHOT.253</version>
+    <version>2.0.0-SNAPSHOT.255</version>
     <scope>compile</scope>
   </dependency>
   <dependency>
     <groupId>io.spine</groupId>
     <artifactId>spine-validation-jvm-runtime</artifactId>
-    <version>2.0.0-SNAPSHOT.470</version>
+    <version>2.0.0-SNAPSHOT.476</version>
     <scope>compile</scope>
   </dependency>
   <dependency>
@@ -206,7 +206,7 @@ all modules and does not describe the project structure per-subproject.
   <dependency>
     <groupId>com.google.devtools.ksp</groupId>
     <artifactId>symbol-processing-api</artifactId>
-    <version>2.3.13</version>
+    <version>2.3.15</version>
   </dependency>
   <dependency>
     <groupId>com.google.errorprone</groupId>
@@ -234,29 +234,34 @@ all modules and does not describe the project structure per-subproject.
     <version>1.2.0</version>
   </dependency>
   <dependency>
+    <groupId>io.spine</groupId>
+    <artifactId>spine-server</artifactId>
+    <version>2.0.0-SNAPSHOT.951</version>
+  </dependency>
+  <dependency>
     <groupId>io.spine.chords</groupId>
     <artifactId>spine-chords-codegen-plugins</artifactId>
-    <version>2.0.0-SNAPSHOT.202</version>
+    <version>2.0.0-SNAPSHOT.203</version>
   </dependency>
   <dependency>
     <groupId>io.spine.tools</groupId>
     <artifactId>compiler-cli-all</artifactId>
-    <version>2.0.0-SNAPSHOT.083</version>
+    <version>2.0.0-SNAPSHOT.102</version>
   </dependency>
   <dependency>
     <groupId>io.spine.tools</groupId>
     <artifactId>compiler-protoc-plugin</artifactId>
-    <version>2.0.0-SNAPSHOT.083</version>
+    <version>2.0.0-SNAPSHOT.102</version>
   </dependency>
   <dependency>
     <groupId>io.spine.tools</groupId>
     <artifactId>core-jvm-gradle-plugin</artifactId>
-    <version>2.0.0-SNAPSHOT.104</version>
+    <version>2.0.0-SNAPSHOT.127</version>
   </dependency>
   <dependency>
     <groupId>io.spine.tools</groupId>
     <artifactId>core-jvm-plugins</artifactId>
-    <version>2.0.0-SNAPSHOT.104</version>
+    <version>2.0.0-SNAPSHOT.127</version>
   </dependency>
   <dependency>
     <groupId>io.spine.tools</groupId>
@@ -266,12 +271,12 @@ all modules and does not describe the project structure per-subproject.
   <dependency>
     <groupId>io.spine.tools</groupId>
     <artifactId>time-validation</artifactId>
-    <version>2.0.0-SNAPSHOT.253</version>
+    <version>2.0.0-SNAPSHOT.255</version>
   </dependency>
   <dependency>
     <groupId>io.spine.tools</groupId>
     <artifactId>validation-java-bundle</artifactId>
-    <version>2.0.0-SNAPSHOT.470</version>
+    <version>2.0.0-SNAPSHOT.476</version>
   </dependency>
   <dependency>
     <groupId>net.sourceforge.pmd</groupId>
