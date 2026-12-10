@@ -306,7 +306,8 @@ internal class DesktopClientSpec {
                 observation.value shouldBe entity
                 val expectedIds = listOf(Identifier.pack(entity.id))
                 checkNotNull(source.lastQuery).target.filters.idFilter.idList shouldBe expectedIds
-                checkNotNull(source.lastTopic).target.filters.idFilter.idList shouldBe expectedIds
+                checkNotNull(source.lastTopic).targetList.single()
+                    .filters.idFilter.idList shouldBe expectedIds
                 source.items = emptyList()
                 source.remove(entity.id)
                 runCurrent()
@@ -689,7 +690,7 @@ internal class DesktopClientSpec {
                 runCurrent()
                 observation.value shouldBe listOf(first)
                 checkNotNull(source.lastQuery).target.hasFilters() shouldBe false
-                checkNotNull(source.lastTopic).target.hasFilters() shouldBe false
+                checkNotNull(source.lastTopic).targetList.single().hasFilters() shouldBe false
 
                 source.items = listOf(first, second)
                 source.update(second)
@@ -755,7 +756,7 @@ internal class DesktopClientSpec {
                         lt(ObservedItem.Column.label(), "D")
                     )
                 val topic = checkNotNull(source.lastTopic)
-                topic.target.filters.filterList.flatMap { it.filterList } shouldBe
+                topic.targetList.single().filters.filterList.flatMap { it.filterList } shouldBe
                     listOf(gt(ObservedItem.Field.label(), ""))
                 source.subscribeCount shouldBe 1
                 source.activationCount shouldBe 1

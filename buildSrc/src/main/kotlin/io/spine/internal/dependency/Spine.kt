@@ -54,7 +54,7 @@ object Spine {
     /**
      * Supplies shared value types such as URLs and person names.
      */
-    const val baseTypes = "$group:spine-base-types:2.0.0-SNAPSHOT.227"
+    const val baseTypes = "$group:spine-base-types:2.0.0-SNAPSHOT.228"
 
     /**
      * Supplies the currency and attos-based monetary value model.
@@ -88,7 +88,7 @@ object Spine {
         /**
          * The SDK release shared by all core artifacts.
          */
-        const val version = "2.0.0-SNAPSHOT.612"
+        const val version = "2.0.0-SNAPSHOT.951"
 
         /**
          * Supplies entity, command, and event contracts.

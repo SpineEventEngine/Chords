@@ -34,7 +34,7 @@ object Base {
     /**
      * Aligns the artifacts used by this build.
      */
-    private const val version = "2.0.0-SNAPSHOT.463"
+    private const val version = "2.0.0-SNAPSHOT.474"
 
     /**
      * Provides message types and Protobuf utilities.

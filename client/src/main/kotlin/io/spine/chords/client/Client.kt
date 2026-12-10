@@ -29,12 +29,12 @@ package io.spine.chords.client
 import com.google.protobuf.Message
 import io.spine.base.CommandMessage
 import io.spine.base.EntityState
-import io.spine.base.Error
 import io.spine.base.EventMessage
 import io.spine.base.EventMessageField
 import io.spine.client.CompositeEntityStateFilter
 import io.spine.client.CompositeFilter
 import io.spine.client.OrderBy.Direction
+import io.spine.core.ErrorCase
 import io.spine.core.UserId
 import io.spine.query.EntityColumn
 import kotlin.time.Duration
@@ -653,15 +653,17 @@ public class ServerCommunicationException(cause: Throwable) : RuntimeException(c
 }
 
 /**
- * Signifies an error that has occurred on the server (e.g. a validation error).
+ * Signifies that the server refused a request (e.g. an invalid command).
  *
- * @property error Information about the error that has occurred on the server.
+ * @property errorCase The kind of problem the server reported.
  */
-public class ServerError(public val error: Error) : RuntimeException(error.message) {
+public class ServerError(
+    public val errorCase: ErrorCase
+) : RuntimeException("The server refused the request: `$errorCase`.") {
     public companion object {
         /**
          * Identifies the serialized form of this exception.
          */
-        private const val serialVersionUID: Long = -5438430153458733051L
+        private const val serialVersionUID: Long = 4305506496524891171L
     }
 }

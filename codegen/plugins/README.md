@@ -16,7 +16,7 @@ standalone generator builds also resolve the runtime from this checkout.
 - Java 25
 - Gradle `9.8.2`
 - Kotlin `2.4.21`
-- Spine Compiler `2.0.0-SNAPSHOT.083`
+- Spine Compiler `2.0.0-SNAPSHOT.102`
 
 ### How to use
 

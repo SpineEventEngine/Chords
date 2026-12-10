@@ -236,7 +236,7 @@ internal class PagedDataQuerySpec {
                     .take(3)
                 checkNotNull(source.lastQuery).format.limit shouldBe 4
                 val topic = checkNotNull(source.lastTopic)
-                topic.target.filters.filterList.flatMap { it.filterList } shouldBe
+                topic.targetList.single().filters.filterList.flatMap { it.filterList } shouldBe
                     listOf(gt(ObservedItem.Field.label(), ""))
 
                 source.items = sample.take(4)
@@ -417,7 +417,7 @@ internal class PagedDataQuerySpec {
                     pages.receive().items shouldBe sample.drop(1)
                         .take(3)
                     checkNotNull(source.lastQuery).target.hasFilters() shouldBe false
-                    checkNotNull(source.lastTopic).target.hasFilters() shouldBe false
+                    checkNotNull(source.lastTopic).targetList.single().hasFilters() shouldBe false
 
                     source.items = sample.take(4)
                     source.update(sample.first())
