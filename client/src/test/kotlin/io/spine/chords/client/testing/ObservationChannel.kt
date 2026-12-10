@@ -46,6 +46,8 @@ import io.spine.client.Subscription
 import io.spine.client.SubscriptionId
 import io.spine.client.SubscriptionUpdate
 import io.spine.client.Topic
+import io.spine.core.Ack
+import io.spine.core.Command
 import io.spine.core.Responses
 import io.spine.protobuf.AnyPacker
 import java.util.concurrent.ConcurrentHashMap
@@ -83,6 +85,18 @@ internal class ObservationChannel(
     @Volatile
     var lastTopic: Topic? = null
         private set
+
+    /**
+     * Captures the most recently posted command.
+     */
+    @Volatile
+    var lastCommand: Command? = null
+        private set
+
+    /**
+     * Supplies the status that acknowledges each posted command.
+     */
+    var commandStatus: io.spine.core.Status = Responses.statusOk()
 
     /**
      * Delivers subscription changes during a read to exercise refresh ordering.
@@ -266,10 +280,18 @@ internal class ObservationChannel(
     }
 
     /**
-     * Implements only the read and subscription methods exercised by observation tests.
+     * Implements only the command, read, and subscription methods exercised by client tests.
      */
     private fun respond(method: String?, request: Any, reply: (Any) -> Unit) {
         when (method) {
+            "Post" -> {
+                val command = request as Command
+                lastCommand = command
+                reply(Ack.newBuilder()
+                    .setMessageId(AnyPacker.pack(command.id))
+                    .setStatus(commandStatus)
+                    .build())
+            }
             "Read" -> {
                 lastQuery = request as Query
                 reads.incrementAndGet()

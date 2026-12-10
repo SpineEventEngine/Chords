@@ -47,6 +47,9 @@ import io.spine.client.Filters.lt
 import io.spine.client.OrderBy.Direction
 import io.spine.client.OrderBy.Direction.ASCENDING
 import io.spine.client.OrderBy.Direction.DESCENDING
+import io.spine.core.ErrorCase
+import io.spine.core.Responses
+import io.spine.protobuf.AnyPacker
 import java.util.concurrent.TimeUnit.MINUTES
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.runBlocking
@@ -59,6 +62,7 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.Timeout
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.EnumSource
+import org.junit.jupiter.params.provider.EnumSource.Mode.EXCLUDE
 import org.junit.jupiter.params.provider.ValueSource
 
 /**
@@ -153,6 +157,45 @@ internal class DesktopClientSpec {
         } finally {
             client.close()
         }
+    }
+
+    /**
+     * An accepted command returns normally once the server acknowledges it.
+     */
+    @Test
+    fun `post an accepted command without reporting a failure`() {
+        ObservationChannel()
+            .use { source ->
+                val command = RenameObservedItem.newBuilder()
+                    .setId(item("accepted-command").id)
+                    .setLabel("Renamed")
+                    .build()
+
+                source.client.postCommand(command)
+
+                val posted = checkNotNull(source.lastCommand).message
+                AnyPacker.unpack(posted, RenameObservedItem::class.java) shouldBe command
+            }
+    }
+
+    /**
+     * A refused command reaches the caller as a server error with the case the server reported.
+     */
+    @ParameterizedTest
+    @EnumSource(names = ["ERROR_CASE_UNSPECIFIED", "UNRECOGNIZED"], mode = EXCLUDE)
+    fun `report a refused command as a server error with its case`(errorCase: ErrorCase) {
+        ObservationChannel()
+            .use { source ->
+                source.commandStatus = Responses.errorWith(errorCase)
+                val command = RenameObservedItem.newBuilder()
+                    .setId(item("refused-command").id)
+                    .setLabel("Renamed")
+                    .build()
+
+                val failure = shouldThrow<ServerError> { source.client.postCommand(command) }
+
+                failure.errorCase shouldBe errorCase
+            }
     }
 
     /**
