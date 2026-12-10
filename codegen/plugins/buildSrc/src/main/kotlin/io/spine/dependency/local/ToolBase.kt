@@ -36,7 +36,7 @@ object ToolBase {
     /**
      * Aligns the tools shared by the Compiler and its Gradle plugin.
      */
-    private const val version = "2.0.0-SNAPSHOT.460"
+    private const val version = "2.0.0-SNAPSHOT.461"
 
     /**
      * Split tool-base artifacts that share APIs across the compiler's classpath.

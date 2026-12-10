@@ -34,7 +34,6 @@ import io.grpc.Status.Code.UNAVAILABLE
 import io.grpc.StatusRuntimeException
 import io.spine.base.CommandMessage
 import io.spine.base.EntityState
-import io.spine.base.Error
 import io.spine.base.EventMessage
 import io.spine.base.EventMessageField
 import io.spine.client.ActorRequestFactory
@@ -405,8 +404,8 @@ public class DesktopClient internal constructor(
         try {
             clientRequest()
                 .command(command)
-                .onServerError { _, err: Error ->
-                    error = ServerError(err)
+                .onServerError { _, errorCase ->
+                    error = ServerError(errorCase)
                 }
                 .onStreamingError { err: Throwable ->
                     error = ServerCommunicationException(err)

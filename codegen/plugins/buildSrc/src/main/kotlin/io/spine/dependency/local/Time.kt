@@ -34,7 +34,7 @@ object Time {
     /**
      * Aligns the artifacts used by this build.
      */
-    private const val version = "2.0.0-SNAPSHOT.253"
+    private const val version = "2.0.0-SNAPSHOT.255"
 
     /**
      * Configures time validation for the internal model.

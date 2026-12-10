@@ -34,7 +34,7 @@ object Logging {
     /**
      * Aligns the artifacts used by this build.
      */
-    private const val version = "2.0.0-SNAPSHOT.429"
+    private const val version = "2.0.0-SNAPSHOT.430"
 
     /**
      * Keeps transitive logging requests on one release.

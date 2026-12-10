@@ -35,7 +35,7 @@ object Ksp {
     /**
      * The KSP version used by the Chords build.
      */
-    const val version = "2.3.13"
+    const val version = "2.3.15"
 
     /**
      * Identifies the KSP Gradle plugin.
